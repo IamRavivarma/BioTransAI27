@@ -1,0 +1,6 @@
+export { Hero } from './hero'
+export { About } from './about'
+export { Themes } from './themes'
+export { Awards } from './awards'
+export { Institutes } from './institutes'
+export { CallForPapers } from './call-for-papers'
