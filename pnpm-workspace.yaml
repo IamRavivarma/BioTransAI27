@@ -1,6 +1,10 @@
 allowBuilds:
+<<<<<<< HEAD
   esbuild: true
   msw: true
+=======
+  msw: false
+>>>>>>> 49b0b5199121bdb359fc2ba5cee4be5834c98224
   sharp: false
 ignoredBuiltDependencies:
   - sharp
