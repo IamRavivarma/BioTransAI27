@@ -2,9 +2,11 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { authClient, useSession } from "@/lib/auth-client"
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -22,6 +24,15 @@ const navLinks = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false)
+  const router = useRouter()
+  const { data: session, isPending } = useSession()
+
+  const handleLogout = async () => {
+    await authClient.signOut()
+    setOpen(false)
+    router.push("/")
+    router.refresh()
+  }
 
   return (
     <header className="bg-card border-b border-border">
@@ -48,14 +59,27 @@ export function Navbar() {
             ))}
           </nav>
 
-          {/* Login / Register — fixed right */}
+          {/* Login / Register or user state — fixed right */}
           <div className="flex items-center gap-2 shrink-0 pl-2">
-            <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Login
-            </Link>
-            <Link href="/signup" className={buttonVariants({ size: "sm" })}>
-              Register
-            </Link>
+            {isPending ? null : session ? (
+              <>
+                <span className="text-xs font-medium text-muted-foreground px-1 whitespace-nowrap">
+                  {session.user.name}
+                </span>
+                <button onClick={handleLogout} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Login
+                </Link>
+                <Link href="/signup" className={buttonVariants({ size: "sm" })}>
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -88,12 +112,31 @@ export function Navbar() {
             </Link>
           ))}
           <div className="flex gap-2 pt-3 border-t border-border mt-1">
-            <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 justify-center")}>
-              Login
-            </Link>
-            <Link href="/signup" className={cn(buttonVariants({ size: "sm" }), "flex-1 justify-center")}>
-              Register
-            </Link>
+            {isPending ? null : session ? (
+              <button
+                onClick={handleLogout}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 justify-center")}
+              >
+                Logout ({session.user.name})
+              </button>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex-1 justify-center")}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setOpen(false)}
+                  className={cn(buttonVariants({ size: "sm" }), "flex-1 justify-center")}
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

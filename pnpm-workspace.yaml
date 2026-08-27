@@ -1,5 +1,6 @@
 allowBuilds:
-  msw: set this to true or false
+  esbuild: true
+  msw: true
   sharp: false
 ignoredBuiltDependencies:
   - sharp
